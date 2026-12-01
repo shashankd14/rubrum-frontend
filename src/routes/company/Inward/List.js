@@ -11,37 +11,35 @@ import {
   deleteInwardEntryById,
   resetDeleteInward,
   fetchPartyListById,
-} from "../../../appRedux/actions/Inward";
-import {sidebarMenuItems} from "../../../constants";
+} from "../../../appRedux/actions";
+import { sidebarMenuItems } from "../../../constants";
 import useDebounce from "../../../components/useDebounce";
 
 const inwardMenuConstants = {
-  'view': "View",
-  'addInward': 'Add Inward',
-  'export': 'Export',
-  'edit': 'Edit',
-  'delete': 'Delete',
-}
+  view: "View",
+  addInward: "Add Inward",
+  export: "Export",
+  edit: "Edit",
+  delete: "Delete",
+};
 const List = (props) => {
   const [sortedInfo, setSortedInfo] = useState({
     order: "descend",
-    columnKey: "age",
+    columnKey: "fThickness",
   });
   const [filteredInfo, setFilteredInfo] = useState(null);
+  const [selectedPartyId, setSelectedPartyId] = useState(null);
   const [searchValue, setSearchValue] = useState("");
-  const [filteredInwardList, setFilteredInwardList] = useState(
-    props.inward.inwardList
-  );
 
   const [pageNo, setPageNo] = React.useState(1);
-  const [pageSize, setPageSize] = useState(15);
+  const pageSize = 15;
   const [totalPageItems, setTotalItems] = React.useState(0);
   const [menuInwardLabelList, setMenuInwardLabelList] = useState([]);
 
   const { totalItems } = props.inward;
   const debouncedSearchValue = useDebounce(searchValue, 500);
   const lastSearchRef = useRef("");
-  
+
   const columns = [
     {
       title: "Coil Number",
@@ -53,20 +51,62 @@ const List = (props) => {
     },
     {
       title: "Party Name",
-      dataIndex: "party.partyName",
-      key: "party.partyName",
-      filteredValue: filteredInfo ? filteredInfo["party.partyName"] : null,
-      onFilter: (value, record) => record.party.partyName == value,
-      filters:
-        props.inward.inwardList.length > 0
-          ? [
-              ...new Set(
-                props.inward.inwardList.map((item) => item.party.partyName)
-              ),
-            ].map((partyName) => ({ text: partyName, value: partyName }))
-          : [],
-      sorter: (a, b) => a.party.partyName.length - b.party.partyName.length,
-      sortOrder: sortedInfo.columnKey === "party.partyName" && sortedInfo.order,
+      dataIndex: "partyName",
+      key: "partyName",
+      filteredValue: filteredInfo ? filteredInfo["partyName"] : null,
+      onFilter: (value, record) => record.partyId == value,
+      filterDropdown: ({ setSelectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8, minWidth: 120 }}>
+          {props?.party?.partyList?.map((party) => (
+            <div
+              key={party.nPartyId}
+              style={{
+                padding: "6px 10px",
+                cursor: "pointer",
+                borderRadius: 4,
+                background:
+                  selectedPartyId === party.nPartyId
+                    ? "rgba(24,144,255,0.1)"
+                    : "transparent",
+                marginBottom: 4,
+                transition: "background 0.2s",
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background =
+                  selectedPartyId == party.nPartyId
+                    ? "rgba(24,144,255,0.15)"
+                    : "rgba(0,0,0,0.04)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background =
+                  selectedPartyId == party.nPartyId
+                    ? "rgba(24,144,255,0.1)"
+                    : "transparent")
+              }
+              onClick={() => {
+                setSelectedPartyId(party.nPartyId);
+                setSelectedKeys([party.nPartyId]);
+                confirm();
+              }}
+            >
+              {party.partyName}
+            </div>
+          ))}
+          <div style={{ marginTop: 8, textAlign: "right" }}>
+            <Button
+              style={{ width: "100%" }}
+              size="small"
+              onClick={() => {
+                setSelectedPartyId(null);
+                clearFilters();
+                confirm();
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
     },
     {
       title: "Inward Date",
@@ -81,31 +121,15 @@ const List = (props) => {
     },
     {
       title: "Material",
-      dataIndex: "material.description",
-      key: "material.description",
-      filteredValue: filteredInfo ? filteredInfo["material.description"] : null,
-      onFilter: (value, record) => record.material.description == value,
-      filters:
-        props.inward.inwardList.length > 0
-          ? [
-              ...new Set(
-                props.inward.inwardList.map((item) => item.material.description)
-              ),
-            ].map((material) => ({ text: material, value: material }))
-          : [],
-      sorter: (a, b) =>
-        a.material.description.length - b.material.description.length,
-      sortOrder:
-        sortedInfo.columnKey === "material.description" && sortedInfo.order,
+      dataIndex: "materialDesc",
+      key: "materialDesc",
     },
     {
       title: "Status",
-      dataIndex: "status.statusName",
-      key: "status.statusName",
+      dataIndex: "inwardStatus",
+      key: "inwardStatus",
       filters: [],
-      sorter: true,
-      sortOrder:
-        sortedInfo.columnKey === "status.statusName" && sortedInfo.order,
+      sorter: false,
     },
     {
       title: "Thickness",
@@ -116,12 +140,20 @@ const List = (props) => {
       sortOrder: sortedInfo.columnKey === "fThickness" && sortedInfo.order,
     },
     {
-      title: "Weight",
-      dataIndex: "fQuantity",
-      key: "fQuantity",
+      title: "Width",
+      dataIndex: "fWidth",
+      key: "fWidth",
       filters: [],
       sorter: true,
-      sortOrder: sortedInfo.columnKey === "fQuantity" && sortedInfo.order,
+      sortOrder: sortedInfo.columnKey === "fWidth" && sortedInfo.order,
+    },
+    {
+      title: "Weight",
+      dataIndex: "fQuantity",
+      key: "netWeight",
+      filters: [],
+      sorter: true,
+      sortOrder: sortedInfo.columnKey === "netWeight" && sortedInfo.order,
     },
     {
       title: "Action",
@@ -129,27 +161,44 @@ const List = (props) => {
       key: "x",
       render: (text, record, index) => (
         <span>
-          {menuInwardLabelList.length > 0 && menuInwardLabelList.includes(inwardMenuConstants.view) && <><span
-              className="gx-link"
-              onClick={() => props.history.push(`${record.coilNumber}`)}
-          >
-            View
-          </span>
-            <Divider type="vertical" />
-          </>}
-          {menuInwardLabelList.length > 0 && menuInwardLabelList.includes(inwardMenuConstants.edit) && <><span className="gx-link" onClick={(e) => onEdit(record, index, e)}>
-            Edit
-          </span>
-          <Divider type="vertical" /></>}
-          {menuInwardLabelList.length > 0 && menuInwardLabelList.includes(inwardMenuConstants.delete) && <span className="gx-link" onClick={(e) => onDelete(record, index, e)}>
-            Delete
-          </span>
-          }
+          {menuInwardLabelList.length > 0 &&
+            menuInwardLabelList.includes(inwardMenuConstants.view) && (
+              <>
+                <span
+                  className="gx-link"
+                  onClick={() => props.history.push(`${record.coilNumber}`)}
+                >
+                  View
+                </span>
+                <Divider type="vertical" />
+              </>
+            )}
+          {menuInwardLabelList.length > 0 &&
+            menuInwardLabelList.includes(inwardMenuConstants.edit) && (
+              <>
+                <span
+                  className="gx-link"
+                  onClick={(e) => onEdit(record, index, e)}
+                >
+                  Edit
+                </span>
+                <Divider type="vertical" />
+              </>
+            )}
+          {menuInwardLabelList.length > 0 &&
+            menuInwardLabelList.includes(inwardMenuConstants.delete) && (
+              <span
+                className="gx-link"
+                onClick={(e) => onDelete(record, index, e)}
+              >
+                Delete
+              </span>
+            )}
         </span>
       ),
     },
   ];
-  
+
   const onDelete = (record, key, e) => {
     let id = [];
     id.push(record.inwardEntryId);
@@ -188,26 +237,39 @@ const List = (props) => {
   }, [totalItems]);
 
   useEffect(() => {
-    if (debouncedSearchValue) {
-      if (debouncedSearchValue.length >= 3) {
-        setPageNo(1);
-        props.fetchInwardListOldAPI(1, 15, debouncedSearchValue);
-      }
-    } else {
-      setPageNo(1);
-      props.fetchInwardListOldAPI(1, 15, debouncedSearchValue);
-    }
+    if (debouncedSearchValue === lastSearchRef.current) return;
+    lastSearchRef.current = debouncedSearchValue;
+
+    setPageNo(1);
+    props.fetchInwardListOldAPI(
+      1,
+      15,
+      debouncedSearchValue,
+      selectedPartyId,
+      sortedInfo.columnKey,
+      sortedInfo.order === "descend" ? "DESC" : "ASC",
+    );
   }, [debouncedSearchValue]);
 
   const handleChange = (pagination, filters, sorter) => {
     setPageNo(pagination.current || 1);
-    setPageSize(pagination.pageSize);
     setSortedInfo(sorter);
     setFilteredInfo(filters);
+
+    props.fetchInwardListOldAPI(
+      pagination.current || 1,
+      pagination.pageSize,
+      debouncedSearchValue,
+      selectedPartyId,
+      sorter.columnKey,
+      sorter.order === "descend" ? "desc" : "asc",
+    );
   };
 
   const clearFilters = () => {
     setFilteredInfo(null);
+    setSelectedPartyId(null);
+    props.fetchInwardListOldAPI(pageNo || 1, 15);
   };
 
   const exportSelectedData = () => {};
@@ -217,23 +279,30 @@ const List = (props) => {
   };
 
   useEffect(() => {
-    if (!props.inward.loading && props.inward.success) {
-      setFilteredInwardList(props.inward.inwardList);
-    }
-  }, [props.inward.loading, props.inward.success]);
-
-  useEffect(() => {
-    const menus = localStorage.getItem('Menus') ? JSON.parse(localStorage.getItem('Menus')) : [];
-    if(menus.length > 0) {
-      const menuLabels = menus.filter(menu => menu.menuKey === sidebarMenuItems.inward);
+    const menus = localStorage.getItem("Menus")
+      ? JSON.parse(localStorage.getItem("Menus"))
+      : [];
+    if (menus.length > 0) {
+      const menuLabels = menus.filter(
+        (menu) => menu.menuKey === sidebarMenuItems.inward,
+      );
       let menuInwardLabels = [];
-      if(menuLabels.length > 0) {
-        menuInwardLabels = menuLabels[0]?.permission ? menuLabels[0]?.permission?.split(',') : [];
+      if (menuLabels.length > 0) {
+        menuInwardLabels = menuLabels[0]?.permission
+          ? menuLabels[0]?.permission?.split(",")
+          : [];
       }
       setMenuInwardLabelList(menuInwardLabels);
     }
-    props.fetchInwardListOldAPI(pageNo, 15, debouncedSearchValue)
-  }, [])
+    props.fetchInwardListOldAPI(
+      pageNo,
+      pageSize,
+      debouncedSearchValue,
+      selectedPartyId ? selectedPartyId : undefined,
+      sortedInfo.columnKey,
+      sortedInfo.order === "descend" ? "desc" : "asc",
+    );
+  }, []);
 
   return (
     <div>
@@ -242,24 +311,32 @@ const List = (props) => {
       </h1>
       <Card>
         <div className="gx-flex-row gx-flex-1">
-          <div className="table-operations gx-col">
-            {menuInwardLabelList.length > 0 && menuInwardLabelList.includes(inwardMenuConstants.delete) &&
-                <Button onClick={deleteSelectedCoils}>Delete</Button>}
-            {menuInwardLabelList.length > 0 && menuInwardLabelList.includes(inwardMenuConstants.export) && <Button onClick={exportSelectedData}>Export</Button>}
+          <div className="table-operations gx-col" style={{ paddingLeft: "0" }}>
+            {menuInwardLabelList.length > 0 &&
+              menuInwardLabelList.includes(inwardMenuConstants.delete) && (
+                <Button onClick={deleteSelectedCoils}>Delete</Button>
+              )}
+            {menuInwardLabelList.length > 0 &&
+              menuInwardLabelList.includes(inwardMenuConstants.export) && (
+                <Button onClick={exportSelectedData}>Export</Button>
+              )}
             <Button onClick={clearFilters}>Clear All filters</Button>
           </div>
           <div className="gx-flex-row gx-w-50">
-            {menuInwardLabelList.length > 0 && menuInwardLabelList.includes(inwardMenuConstants.addInward) && <Button
-              type="primary"
-              icon={() => <i className="icon icon-add" />}
-              size="default"
-              onClick={() => {
-                props.resetInwardForm();
-                props.history.push("/company/inward/create");
-              }}
-            >
-              Add Inward
-            </Button>}
+            {menuInwardLabelList.length > 0 &&
+              menuInwardLabelList.includes(inwardMenuConstants.addInward) && (
+                <Button
+                  type="primary"
+                  icon={() => <i className="icon icon-add" />}
+                  size="default"
+                  onClick={() => {
+                    props.resetInwardForm();
+                    props.history.push("/company/inward/create");
+                  }}
+                >
+                  Add Inward
+                </Button>
+              )}
             <SearchBox
               styleName="gx-flex-1"
               placeholder="Search for coil number or party name..."
@@ -269,10 +346,12 @@ const List = (props) => {
           </div>
         </div>
         <Table
+          loading={props.inward.loading}
           rowSelection={[]}
           className="gx-table-responsive"
           columns={columns}
-          dataSource={filteredInwardList}
+          key={props.inward?.inwardList[0]?.inwardEntryId || pageNo}
+          dataSource={props.inward.inwardList}
           onChange={handleChange}
           pagination={{
             pageSize: 15,
@@ -287,6 +366,7 @@ const List = (props) => {
 
 const mapStateToProps = (state) => ({
   inward: state.inward,
+  party: state.party,
 });
 
 export default connect(mapStateToProps, {

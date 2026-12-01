@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { connect } from "react-redux";
 import {
   fetchDeliveryList,
@@ -7,23 +7,23 @@ import {
   deleteByDeliveryId,
   resetDeleteInward,
 } from "../../../appRedux/actions";
-import { Card, Table, Select, Input, message } from "antd";
+import { Card, Table, Select, Input, message, Button } from "antd";
 import SearchBox from "../../../components/SearchBox";
 import ReconcileModal from "./ReconcileModal";
 import moment from "moment";
 import IntlMessages from "../../../util/IntlMessages";
+import useDebounce from "../../../components/useDebounce";
 
 const Option = Select.Option;
 
 function List(props) {
   const [sortedInfo, setSortedInfo] = useState({
     order: "descend",
-    columnKey: "age",
+    columnKey: "createdOn",
   });
 
   const { totalItems } = props.delivery;
 
-  const [filteredInfo, setFilteredInfo] = useState(null);
   const [searchValue, setSearchValue] = useState("");
   const [deliveryList, setDeliveryList] = useState(props.delivery.deliveryList);
   const [reconcileModal, setreconcileModal] = useState(false);
@@ -37,7 +37,7 @@ function List(props) {
     {
       title: "Delivery Chalan Number",
       dataIndex: "deliveryId",
-      key: "x",
+      key: "deliveryId",
       render: (text, record) => (
         <span>
           <span
@@ -53,44 +53,34 @@ function List(props) {
           </span>
         </span>
       ),
-      sorter: (a, b) =>
-        a.deliveryDetails.deliveryId - b.deliveryDetails.deliveryId,
+      sorter: true,
+      sortOrder: sortedInfo.columnKey === "deliveryId" && sortedInfo.order,
     },
     {
       title: "Delivery Date",
-      dataIndex: "deliveryDetails.updatedOn",
+      dataIndex: "deliveryDetails.createdOn",
       render(value) {
         return moment(value).format("DD/MM/YYYY");
       },
-      key: "updatedOn",
+      key: "createdOn",
       filters: [],
-      sorter: (a, b) =>
-        a.deliveryDetails.updatedOn - b.deliveryDetails.updatedOn,
+      sorter: true,
+      sortOrder: sortedInfo.columnKey === "createdOn" && sortedInfo.order,
     },
-
     {
       title: "Customer Name",
       dataIndex: "partyName",
       key: "partyName",
-      sorter: (a, b) => a.partyName.length - b.partyName.length,
-      filters: [],
     },
-
     {
       title: "Quantity Delivered",
       dataIndex: "deliveryDetails.totalWeight",
       key: "totalWeight",
-      filters: [],
-      sorter: (a, b) =>
-        a.deliveryDetails?.totalWeight - b.deliveryDetails?.totalWeight,
     },
     {
       title: "Vehicle Number",
       dataIndex: "deliveryDetails.vehicleNo",
       key: "vehicleNo",
-      filters: [],
-      sorter: (a, b) =>
-        a.deliveryDetails.vehicleNo.length - b.deliveryDetails.vehicleNo.length,
     },
     {
       title: "Customer Invoice Number",
@@ -121,6 +111,7 @@ function List(props) {
             className="icon icon-add-circle"
             onClick={() => handleAdd(record)}
           />
+          &nbsp;
           <i
             className="icon icon-trash gx-margin"
             onClick={() => handleDelete(record)}
@@ -139,6 +130,9 @@ function List(props) {
       ),
     },
   ];
+  const debouncedSearchValue = useDebounce(searchValue, 500);
+  const lastSearchRef = useRef("");
+
   useEffect(() => {
     if (props.delivery.deleteSuccess) {
       message.success("Successfully deleted the coil", 2).then(() => {
@@ -147,9 +141,11 @@ function List(props) {
       });
     }
   }, [props.delivery.deleteSuccess]);
+
   const handleDelete = (record) => {
     props.deleteByDeliveryId(Number(record.deliveryDetails.deliveryId));
   };
+
   const handleAdd = (record) => {
     let reqObj = {
       deliveryId: record.deliveryDetails.deliveryId,
@@ -171,35 +167,59 @@ function List(props) {
     }
   }, [totalItems]);
 
-  useEffect(() => {
-    if (searchValue) {
-      if (searchValue.length >= 3) {
-        setPageNo(1);
-        props.fetchDeliveryList(1, 15, searchValue, customerValue);
-      }
-    } else {
-      setPageNo(1);
-      props.fetchDeliveryList(1, 15, searchValue, customerValue);
-    }
-  }, [searchValue]);
-
   const handleChange = (pagination, filters, sorter) => {
-    console.log("params", pagination, filters, sorter);
+    setPageNo(pagination.current || 1);
+    setSortedInfo(sorter);
+
+    props.fetchDeliveryList(
+      pagination.current || 1,
+      pagination.pageSize,
+      debouncedSearchValue,
+      customerValue,
+      sorter.columnKey,
+      sorter.order === "descend" ? "desc" : "asc",
+    );
   };
+
+  useEffect(() => {
+    props.fetchDeliveryList(
+      1,
+      15,
+      debouncedSearchValue,
+      customerValue,
+      sortedInfo.columnKey,
+      sortedInfo.order === "descend" ? "desc" : "asc",
+    );
+  }, [])
+
+  useEffect(() => {
+    if (debouncedSearchValue === lastSearchRef.current) return;
+    lastSearchRef.current = debouncedSearchValue;
+
+    setPageNo(1);
+    props.fetchDeliveryList(
+      1,
+      15,
+      debouncedSearchValue,
+      customerValue,
+      sortedInfo.columnKey,
+      sortedInfo.order === "descend" ? "DESC" : "ASC",
+    );
+  }, [debouncedSearchValue]);
 
   const handleCustomerChange = (value) => {
     if (value) {
       setCustomerValue(value);
-      props.fetchDeliveryList(1, 15, searchValue, value);
+      props.fetchDeliveryList(1, 15, searchValue, value, sortedInfo.columnKey, sortedInfo.order);
     } else {
       setDeliveryList(props.delivery.deliveryList);
     }
   };
-  useEffect(() => {
-    if (!props.delivery.loading && props.delivery.success) {
-      setDeliveryList(props.delivery.deliveryList);
-    }
-  }, [props.delivery.loading, props.delivery.success]);
+
+  const clearFilters = () => {
+    setCustomerValue(null);
+    props.fetchDeliveryList(pageNo || 1, 15);
+  };
 
   return (
     <div>
@@ -207,20 +227,20 @@ function List(props) {
         <IntlMessages id="sidebar.company.deliveryItems" />
       </h1>
       <Card>
-        <div className="gx-flex-row gx-flex-1">
+        <div className="gx-flex-row gx-flex-1" style={{ marginBottom: "20px" }}>
           {reconcileModal ? (
             <ReconcileModal
               showModal={reconcileModal}
               deliveryRecord={deliveryRecord}
             />
           ) : null}
-          <SearchBox
-            styleName="gx-flex-1"
-            placeholder="Search for coil number or party name or customer batch No..."
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-          <div className="table-operations gx-col">
+          {/*<SearchBox*/}
+          {/*  styleName="gx-flex-1"*/}
+          {/*  placeholder="Search for coil number or party name or customer batch No..."*/}
+          {/*  value={searchValue}*/}
+          {/*  onChange={(e) => setSearchValue(e.target.value)}*/}
+          {/*/>*/}
+          <div className="table-operations gx-col" style={{ paddingLeft: "0" }}>
             <Select
               showSearch
               style={{ width: 200 }}
@@ -238,21 +258,20 @@ function List(props) {
                   <Option value={party.nPartyId}>{party.partyName}</Option>
                 ))}
             </Select>
+            <Button style={{marginBottom: 0, marginLeft: '20px'}} onClick={clearFilters}>Clear All filters</Button>
           </div>
         </div>
 
         <Table
-          rowSelection={[]}
+          loading={props.delivery.loading}
+          key={props.delivery.deliveryList[0]?.deliveryDetails?.deliveryId || pageNo}
+          rowSelection={false}
           className="gx-table-responsive"
           columns={columns}
-          dataSource={deliveryList}
+          dataSource={props.delivery.deliveryList}
           onChange={handleChange}
           pagination={{
             pageSize: 15,
-            onChange: (page) => {
-              setPageNo(page);
-              props.fetchDeliveryList(page, 15, searchValue, customerValue);
-            },
             current: pageNo,
             total: totalPageItems,
           }}

@@ -259,6 +259,13 @@ export const getPlanColumns = ({
 
         return (
           <Select
+            showSearch
+            optionFilterProp='children'
+            filterOption={(input, option) => {
+              return option?.props?.children
+                ?.toLowerCase()
+                .includes(input.toLowerCase());
+            }}
             disabled={props.unfinish}
             dropdownMatchSelectWidth={false}
             getPopupContainer={(triggerNode) => triggerNode.parentNode}

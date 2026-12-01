@@ -200,7 +200,15 @@ const CoilDetailsForm = (props) => {
                                     { required: false, message: "Please select a end user tag!" },
                                 ],
                             })(
-                                <Select placeholder="Select an option">
+                                <Select
+                                    showSearch
+                                    optionFilterProp="children"
+                                    filterOption={(input, option) => {
+                                        return option?.props?.children
+                                            ?.toLowerCase()
+                                            .includes(input.toLowerCase());
+                                    }}
+                                    placeholder="Select an option">
                                     {props?.packetClassification?.endUserTags.map((packetClassification) => (
                                         <Option key={packetClassification.tagId} value={packetClassification.tagId}>
                                             {packetClassification.tagName}
@@ -212,10 +220,18 @@ const CoilDetailsForm = (props) => {
                         <Form.Item label="Classification Tag">
                             {getFieldDecorator("packetClassificationId", {
                                 rules: [
-                                    { required: false, message: "Please select a location!" },
+                                    { required: false, message: "Please select a classification tag !" },
                                 ],
                             })(
-                                <Select placeholder="Select an option">
+                                <Select 
+                                    showSearch
+                                    optionFilterProp="children"
+                                    filterOption={(input, option) => {
+                                        return option?.props?.children
+                                            ?.toLowerCase()
+                                            .includes(input.toLowerCase());
+                                    }}
+                                    placeholder="Select an option">
                                     {props?.packetClassification?.processTags.map((packetClassification) => (
                                         <Option key={packetClassification.tagId} value={packetClassification.tagId}>
                                             {packetClassification.tagName}

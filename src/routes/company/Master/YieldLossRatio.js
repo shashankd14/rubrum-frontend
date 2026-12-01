@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { connect, useDispatch } from 'react-redux';
+import { connect } from 'react-redux';
 import {
   Button,
   Card,
@@ -12,8 +12,6 @@ import {
   Input,
   Select,
 } from 'antd';
-import moment from 'moment';
-import SearchBox from '../../../components/SearchBox';
 
 import IntlMessages from '../../../util/IntlMessages';
 import {
@@ -27,7 +25,6 @@ import {
   deleteYLR,
   fetchProcessList
 } from '../../../appRedux/actions';
-import { onDeleteContact } from '../../../appRedux/actions';
 
 export const formItemLayout = {
   labelCol: {

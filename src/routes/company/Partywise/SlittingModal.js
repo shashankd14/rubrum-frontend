@@ -947,9 +947,16 @@ const CreateSlittingDetailsForm = (props) => {
       render: (text, record, index) => {
         return (
           <Select
+            showSearch
             disabled={props.unfinish}
             dropdownMatchSelectWidth={false}
             style={{ width: '100%' }}
+            optionFilterProp='children'
+            filterOption={(input, option) => {
+              return option?.props?.children
+                ?.toLowerCase()
+                .includes(input.toLowerCase());
+            }}
             value={
               record?.packetClassification?.tagId ||
               record?.packetClassification?.classificationId
