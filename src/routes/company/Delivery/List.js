@@ -45,7 +45,7 @@ function List(props) {
             onClick={() => {
               props.fetchDeliveryListById(record.deliveryDetails.deliveryId);
               props.history.push(
-                `delivery/${record.deliveryDetails.deliveryId}`
+                `delivery/${record.deliveryDetails.deliveryId}`,
               );
             }}
           >
@@ -154,12 +154,11 @@ function List(props) {
     };
     props.postDeliveryConfirm(reqObj);
   };
-  const onInputChange =
-    (key, index, type) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      const newData = [...deliveryList];
-      newData[index].deliveryDetails[key] = e.target.value;
-      setDeliveryList(newData);
-    };
+  const onInputChange = (key, index, type) => (e) => {
+    const newData = [...deliveryList];
+    newData[index].deliveryDetails[key] = e.target.value;
+    setDeliveryList(newData);
+  };
 
   useEffect(() => {
     if (totalItems) {
@@ -190,7 +189,7 @@ function List(props) {
       sortedInfo.columnKey,
       sortedInfo.order === "descend" ? "desc" : "asc",
     );
-  }, [])
+  }, []);
 
   useEffect(() => {
     if (debouncedSearchValue === lastSearchRef.current) return;
@@ -210,7 +209,14 @@ function List(props) {
   const handleCustomerChange = (value) => {
     if (value) {
       setCustomerValue(value);
-      props.fetchDeliveryList(1, 15, searchValue, value, sortedInfo.columnKey, sortedInfo.order);
+      props.fetchDeliveryList(
+        1,
+        15,
+        searchValue,
+        value,
+        sortedInfo.columnKey,
+        sortedInfo.order,
+      );
     } else {
       setDeliveryList(props.delivery.deliveryList);
     }
@@ -258,13 +264,21 @@ function List(props) {
                   <Option value={party.nPartyId}>{party.partyName}</Option>
                 ))}
             </Select>
-            <Button style={{marginBottom: 0, marginLeft: '20px'}} onClick={clearFilters}>Clear All filters</Button>
+            <Button
+              style={{ marginBottom: 0, marginLeft: "20px" }}
+              onClick={clearFilters}
+            >
+              Clear All filters
+            </Button>
           </div>
         </div>
 
         <Table
           loading={props.delivery.loading}
-          key={props.delivery.deliveryList[0]?.deliveryDetails?.deliveryId || pageNo}
+          key={
+            props.delivery.deliveryList[0]?.deliveryDetails?.deliveryId ||
+            pageNo
+          }
           rowSelection={false}
           className="gx-table-responsive"
           columns={columns}
