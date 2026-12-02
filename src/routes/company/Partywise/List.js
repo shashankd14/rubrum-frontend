@@ -402,7 +402,6 @@ const List = (props) => {
   };
 
   const getKey = (data, selected) => {
-    console.log(data);
     if (
       data.inwardStatus === "READY TO DELIVER" ||
       data.statusName === "READY TO DELIVER" ||
@@ -439,12 +438,10 @@ const List = (props) => {
           });
         } else getKey(record, selected);
       }
-      const selectedCoil =
-        selectedRows.map((row) => row?.party?.nPartyId) || [];
+      const selectedCoil = selectedRows.map((row) => row?.partyId) || [];
       setSelectedCoil(Array.from(new Set(selectedCoil)));
 
-      const selectedLocation =
-        selectedRows.map((row) => row?.location?.locationId) || [];
+      const selectedLocation = selectedRows.map((row) => row?.locationId) || [];
       setSelectedLocation(Array.from(new Set(selectedLocation)));
     },
     getCheckboxProps: (record) => ({
@@ -470,12 +467,10 @@ const List = (props) => {
           }
         });
       }
-      const selectedCoil =
-        selectedRows.map((row) => row?.party?.nPartyId) || [];
+      const selectedCoil = selectedRows.map((row) => row?.partyId) || [];
       setSelectedCoil(Array.from(new Set(selectedCoil)));
 
-      const selectedLocation =
-        selectedRows.map((row) => row?.location?.locationId) || [];
+      const selectedLocation = selectedRows.map((row) => row?.locationId) || [];
       setSelectedLocation(Array.from(new Set(selectedLocation)));
     },
     selectedRowKeys: selectedCBKeys,
@@ -609,7 +604,6 @@ const List = (props) => {
                   icon={() => <i className="icon icon-add" />}
                   size="default"
                   onClick={() => {
-                    console.log("selected rows", selectedRowData);
                     if (selectedCoil?.length > 1) {
                       message.error("Please select coils of same party");
                     } else if (selectedLocation?.length > 1) {

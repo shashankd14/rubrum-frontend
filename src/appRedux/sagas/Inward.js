@@ -144,9 +144,9 @@ function* fetchInwardList({
               eachInward.children[index].key =
                 `${inward.coilNumber}-${instruction.instructionId}`;
               eachInward.children[index].coilNumber = instruction.instructionId;
-              eachInward.children[index].party = inward.party;
+              eachInward.children[index].partyId = inward.partyId;
               eachInward.children[index].material = inward.material;
-              eachInward.children[index].location = inward.location;
+              eachInward.children[index].locationId = inward.locationId;
               if (
                 instruction.childInstructions &&
                 instruction.childInstructions.length > 0
@@ -159,12 +159,12 @@ function* fetchInwardList({
                       `${inward.coilNumber}-${instruction.instructionId}-${childInstruction.instructionId}`;
                     eachInward.children[index].children[childIndex].coilNumber =
                       childInstruction.instructionId;
-                    eachInward.children[index].children[childIndex].party =
-                      inward.party;
+                    eachInward.children[index].children[childIndex].partyId =
+                      inward.partyId;
                     eachInward.children[index].children[childIndex].material =
                       inward.material;
-                    eachInward.children[index].children[childIndex].location =
-                      inward.location;
+                    eachInward.children[index].children[childIndex].locationId =
+                      inward.locationId;
                     eachInward.children[index].children[
                       childIndex
                     ].customerBatchId = inward.customerBatchId;
