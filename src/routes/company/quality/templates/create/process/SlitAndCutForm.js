@@ -6,7 +6,7 @@ import { connect } from "react-redux";
 import { getQualityTemplateById } from "../../../../../../appRedux/actions";
 
 const SlitAndCutForm = (props) => {
-  const [slitDataSource, setSlitDataSource] = useState([
+  const slitDataSource = [
     {
       slitNo: "",
       slitSize: "",
@@ -15,9 +15,9 @@ const SlitAndCutForm = (props) => {
       burrHeight: "",
       remarks: "",
     },
-  ]);
+  ];
 
-  const [finalDataSource, setFinalDataSource] = useState([
+  const finalDataSource = [
     {
       slitNo: "",
       slitSize: "",
@@ -26,9 +26,9 @@ const SlitAndCutForm = (props) => {
       burrHeight: "",
       remarks: "",
     },
-  ]);
+  ];
 
-  const [cutDataSource, setCutDataSource] = useState([
+  const cutDataSource = [
     {
       slitNo: "",
       thickness: "",
@@ -41,7 +41,8 @@ const SlitAndCutForm = (props) => {
       diagonalDifference: "",
       remarks: "",
     },
-  ]);
+  ];
+
   const [toleranceDataSource, setToleranceDataSource] = useState([
     {
       toleranceThicknessFrom: "",
@@ -73,7 +74,7 @@ const SlitAndCutForm = (props) => {
   const [toleranceInspectionData, setToleranceInspectionData] = useState([]);
   const [toleranceInspectionDataSlit, setToleranceInspectionDataSlit] =
     useState([]);
-  const [slitCutFormData, setSlitFormData] = useState({
+  const slitCutFormData = {
     processType: "slitcut",
     customerName: "",
     operation: "",
@@ -90,11 +91,11 @@ const SlitAndCutForm = (props) => {
     finalJudgement: "",
     qualityEngineer: "",
     qualityHead: "",
-  });
+  };
 
   //Code for view cut tolerance table
   const viewCutTolerance = () => {
-    if (props.templateDetails.operation == "templateById") {
+    if (props.templateDetails.operation === "templateById") {
       var templateId = props.templateDetails.data.templateId;
       props.getQualityTemplateById(templateId);
       const cutDetails = JSON.parse(props.templateDetails.data.templateDetails);
@@ -127,7 +128,7 @@ const SlitAndCutForm = (props) => {
       var templateId = props.templateDetails.data.templateId;
       props.getQualityTemplateById(templateId);
       const slitDetails = JSON.parse(
-        props.templateDetails.data.templateDetails
+        props.templateDetails.data.templateDetails,
       );
       const toleranceDataTable =
         slitDetails[5]?.value.toleranceInspectionDataSlit;

@@ -102,6 +102,9 @@ const List = (props) => {
       filters: [],
       sorter: true,
       sortOrder: sortedInfo.columnKey === "fThickness" && sortedInfo.order,
+      render: (text, record) => {
+        return record.fThickness;
+      },
       // render: (text, record) => {
       //   if (record.fThickness) return record.fThickness;
       //   else {
@@ -157,6 +160,14 @@ const List = (props) => {
       filters: [],
       sorter: true,
       sortOrder: sortedInfo.columnKey === "status" && sortedInfo.order,
+      render: (text, record) => {
+        return record.inwardStatus || record.statusName;
+      },
+    },
+    {
+      title: "Classification",
+      dataIndex: "classificationName",
+      key: "classificationName",
     },
     partywisepermission === "ENDUSER_TAG_WISE_PACKETS"
       ? {}
@@ -300,18 +311,6 @@ const List = (props) => {
     }
   }, [totalItems]);
 
-  // useEffect(() => {
-  //   if (searchValue) {
-  //     if (searchValue.length >= 3) {
-  //       setPageNo(1);
-  //       props.fetchInwardList(1, 20, searchValue, customerValue, sortOrder, sortColumn, partywisepermission === 'ENDUSER_TAG_WISE_PACKETS' ? 'ENDUSER' : '', locationValue);
-  //     }
-  //   } else {
-  //     setPageNo(1);
-  //     props.fetchInwardList(1, 20, searchValue, customerValue, sortOrder, sortColumn, partywisepermission === 'ENDUSER_TAG_WISE_PACKETS' ? 'ENDUSER' : '', locationValue);
-  //   }
-  // }, [searchValue]);
-
   const handleChange = (pagination, filters, sorter, partyId) => {
     setSortedInfo(sorter);
     setFilteredInfo(filters);
@@ -403,9 +402,12 @@ const List = (props) => {
   };
 
   const getKey = (data, selected) => {
+    console.log(data);
     if (
       data.inwardStatus === "READY TO DELIVER" ||
-      data.inwardStatus === "RECEIVED"
+      data.statusName === "READY TO DELIVER" ||
+      data.inwardStatus === "RECEIVED" ||
+      data.statusName === "RECEIVED"
     ) {
       storeKey(data, selected);
       if (data.children) {
@@ -417,8 +419,10 @@ const List = (props) => {
   const rowSelection = {
     onSelect: (record, selected, selectedRows) => {
       if (
-        record?.inwardStatus === "READY TO DELIVER" ||
-        record?.inwardStatus === "RECEIVED"
+        record.inwardStatus === "READY TO DELIVER" ||
+        record.statusName === "READY TO DELIVER" ||
+        record.inwardStatus === "RECEIVED" ||
+        record.statusName === "RECEIVED"
       ) {
         if (record.key.includes("-") && !selected) {
           const eKeys = record.key.split("-");
@@ -446,7 +450,9 @@ const List = (props) => {
     getCheckboxProps: (record) => ({
       disabled:
         record.inwardStatus !== "READY TO DELIVER" &&
-        record.inwardStatus !== "RECEIVED",
+        record.statusName !== "READY TO DELIVER" &&
+        record.inwardStatus !== "RECEIVED" &&
+        record.statusName !== "RECEIVED",
     }),
     onSelectAll: (selected, selectedRows, changeRows) => {
       if (changeRows.length === selectedCBKeys.length) {
@@ -456,7 +462,9 @@ const List = (props) => {
         changeRows.map((item) => {
           if (
             item.inwardStatus === "READY TO DELIVER" ||
-            item.inwardStatus === "RECEIVED"
+            item.statusName === "READY TO DELIVER" ||
+            item.inwardStatus === "RECEIVED" ||
+            item.statusName === "RECEIVED"
           ) {
             getKey(item);
           }
