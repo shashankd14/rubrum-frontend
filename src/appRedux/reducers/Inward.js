@@ -755,6 +755,7 @@ export default (state = INIT_STATE, action) => {
           ...state,
           pdfLoading: false,
           pdfSuccess: true,
+          pdfGenerateResponse: action.payload,
         };
       }
       case PDF_GENERATE_INWARD_ERROR: {
@@ -1151,6 +1152,30 @@ export default (state = INIT_STATE, action) => {
           salesOrdersSuccess: false,
           salesOrdersError: true,
           salesOrdersErrorMessage: action.error,
+        };
+      }
+      case actionTypes.SEND_CUTTING_SLIP_EMAIL: {
+        return {
+          ...state,
+          cuttingSlipEmailLoading: true,
+          cuttingSlipEmailSuccess: false,
+          cuttingSlipEmailError: false,
+        };
+      }
+      case actionTypes.SEND_CUTTING_SLIP_EMAIL_SUCCESS: {
+        return {
+          ...state,
+          cuttingSlipEmailLoading: false,
+          cuttingSlipEmailSuccess: true,
+          cuttingSlipEmailError: false,
+        };
+      }
+      case actionTypes.SEND_CUTTING_SLIP_EMAIL_ERROR: {
+        return {
+          ...state,
+          cuttingSlipEmailLoading: false,
+          cuttingSlipEmailSuccess: false,
+          cuttingSlipEmailError: true,
         };
       }
       default:

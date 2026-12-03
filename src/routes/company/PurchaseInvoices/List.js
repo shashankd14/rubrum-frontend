@@ -177,6 +177,11 @@ const List = (props) => {
       },
     },
     {
+      title: "Created By",
+      dataIndex: "createdByName",
+      key: "createdByName",
+    },
+    {
       title: "Action",
       dataIndex: "",
       key: "",

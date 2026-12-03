@@ -714,6 +714,11 @@ const RegisterList = ({ screenConfig = {}, ...props }) => {
       sorter: false,
       render: (text, record) => renderClassificationCell(record),
     },
+    {
+      title: "Created By",
+      dataIndex: "createdByName",
+      key: "createdByName",
+    },
     partywisepermission === "ENDUSER_TAG_WISE_PACKETS"
       ? {}
       : {

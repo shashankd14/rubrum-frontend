@@ -2,16 +2,24 @@ import React from "react";
 import asyncComponent from "util/asyncComponent";
 import {Redirect, Route, Switch} from "react-router-dom";
 
+const Party = asyncComponent(() => import('./Party'));
+const YieldLossRatio = asyncComponent(() => import('./YieldLossRatio'));
+const Rates = asyncComponent(() => import('./Rates'));
+const Quality = asyncComponent(() => import('./Quality'));
+const CreateTemplate = asyncComponent(() => import('./CreateTemplate'));
+const Tags = asyncComponent(() => import('./Tags'));
+const Packing = asyncComponent(() => import('./Packing'));
+
 const Delivery = ({ match }) => (
     <Switch>
         <Redirect exact from={`${match.url}/`} to={`${match.url}/location`}/>
-        <Route path={`${match.url}/location`} component={asyncComponent(() => import('./Party'))} />
-        <Route path={`${match.url}/yieldLoss`} component={asyncComponent(() => import('./YieldLossRatio'))} />
-        <Route path={`${match.url}/rates`} component={asyncComponent(() => import('./Rates'))} />
-        <Route exact path={`${match.url}/quality`} component={asyncComponent(() => import('./Quality'))} />
-        <Route exact path={`${match.url}/quality/createTemplate`} component={asyncComponent(() => import('./CreateTemplate'))} />
-        <Route path={`${match.url}/tags`} component={asyncComponent(() => import('./Tags'))} />
-        <Route path={`${match.url}/packing`} component={asyncComponent(() => import('./Packing'))} />
+        <Route path={`${match.url}/location`} component={Party} />
+        <Route path={`${match.url}/yieldLoss`} component={YieldLossRatio} />
+        <Route path={`${match.url}/rates`} component={Rates} />
+        <Route exact path={`${match.url}/quality`} component={Quality} />
+        <Route exact path={`${match.url}/quality/createTemplate`} component={CreateTemplate} />
+        <Route path={`${match.url}/tags`} component={Tags} />
+        <Route path={`${match.url}/packing`} component={Packing} />
     </Switch>
 );
 

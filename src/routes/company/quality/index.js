@@ -1,6 +1,6 @@
 import React from "react";
 import asyncComponent from "util/asyncComponent";
-import {Redirect, Route, Switch} from "react-router-dom";
+import { Route, Switch} from "react-router-dom";
 
 const ReportsAsync = asyncComponent(() => import('./reports'));
 const TemplatesAsync = asyncComponent(() => import('./templates'));

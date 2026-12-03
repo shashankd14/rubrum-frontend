@@ -130,6 +130,11 @@ function List(props) {
       key: "deliveryDetails.salesInvoiceNo",
     },
     {
+      title: "Created By",
+      dataIndex: "deliveryDetails.createdByName",
+      key: "deliveryDetails.createdByName",
+    },
+    {
       title: "Action",
       render: (text, record) =>
        record.deliveryDetails.zohoSyncStts === "PENDING" ||

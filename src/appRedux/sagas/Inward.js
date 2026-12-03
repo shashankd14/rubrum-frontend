@@ -1,5 +1,5 @@
 import { all, put, fork, takeLatest, call } from "redux-saga/effects";
-import { getUserToken } from "./common";
+import { getUserToken, getUserId } from "./common";
 import toNumber from "lodash";
 import moment from "moment";
 import {
@@ -38,6 +38,7 @@ import {
   INWARDS_AGAINST_PO_REQUEST,
   SYNC_DOC_REQUEST,
   FETCH_INWARD_SALES_NUMBERS_REQUESTED,
+  SEND_CUTTING_SLIP_EMAIL
 } from "../../constants/ActionTypes";
 
 import {
@@ -109,10 +110,13 @@ import {
   requestDocSyncError,
   getCoilSalesNumbersSuccess,
   getCoilSalesNumbersError,
+  sendCuttingSlipEmailSuccess,
+  sendCuttingSlipEmailError,
 } from "../actions";
 import { userSignOutSuccess } from "../../appRedux/actions/Auth";
 const baseUrl = process.env.REACT_APP_BASE_URL;
 
+const userId = getUserId();
 const getHeaders = () => ({
   Authorization: getUserToken(),
 });
@@ -493,8 +497,8 @@ function* submitInward(action) {
     data.append("uts", action.inward.uts);
     data.append("el", action.inward.el);
     // data.append('customerInvoiceDajte',  action.inward.grade);
-    data.append("createdBy", 1);
-    data.append("updatedBy", 1);
+    data.append("createdBy", userId);
+    data.append("updatedBy", userId);
 
     const newInwardEntry = yield fetch(`${baseUrl}api/inwardEntry/addNew`, {
       method: "POST",
@@ -591,8 +595,7 @@ function* updateInward(action) {
         action.inward.grade !== undefined
           ? action.inward.grade
           : action.inward.materialGrade.gradeId.toString(),
-      createdBy: "1",
-      updatedBy: "2",
+      updatedBy: userId,
     };
     const newInwardEntry = yield fetch(`${baseUrl}api/inwardEntry/update`, {
       method: "PUT",
@@ -812,8 +815,7 @@ function* requestUpdateInstruction(action) {
       wastage: item.wastage ? item.wastage : 0,
       damage: item.damage ? item.damage : 0,
       packingWeight: item.packingWeight ? item.packingWeight : 0,
-      createdBy: item.createdBy ? item.createdBy : 1,
-      updatedBy: item.updatedBy ? item.updatedBy : 1,
+      updatedBy: userId,
       packetClassificationId:
         item.packetClassification?.classificationId ||
         item.packetClassification?.tagId ||
@@ -1054,24 +1056,16 @@ function* pdfGenerateInward(action) {
         body: JSON.stringify(action.payload),
       });
     }
-    //     else{
-    //         // process pdf
-    //     pdfGenerate = yield fetch(`http://steelproduct-env.eba-dn2yerzs.ap-south-1.elasticbeanstalk.com/api/pdf/${partDetailsId}`, {
-    //         method: 'GET',
-
-    //     });
-
-    //    }
 
     if (pdfGenerate.status === 200) {
       const pdfGenerateResponse = yield pdfGenerate.json();
 
-      let pdfWindow = window.open("");
-      pdfWindow.document.write(
-        "<iframe width='100%' height='600%' src='data:application/pdf;base64, " +
-          encodeURI(pdfGenerateResponse.encodedBase64String) +
-          "'></iframe>",
-      );
+      // let pdfWindow = window.open("");
+      // pdfWindow.document.write(
+      //   "<iframe width='100%' height='600%' src='data:application/pdf;base64, " +
+      //     encodeURI(pdfGenerateResponse.encodedBase64String) +
+      //     "'></iframe>",
+      // );
       yield put(pdfGenerateSuccess(pdfGenerateResponse));
     } else if (pdfGenerate.status === 401) {
       yield put(userSignOutSuccess());
@@ -1436,6 +1430,27 @@ function* getInwardsAgainstPo(action) {
   }
 }
 
+function* sendCuttingSlipEmail(action) {
+  try {
+    const updateClassification = yield fetch(
+      `${baseUrl}api/instruction/plandoc/email`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...getHeaders() },
+        body: JSON.stringify(action.param),
+      },
+    );
+    if (updateClassification.status === 200) {
+      const inwardMaterialList = yield updateClassification.json();
+      yield put(sendCuttingSlipEmailSuccess(inwardMaterialList));
+    } else if (updateClassification.status === 401) {
+      yield put(userSignOutSuccess());
+    } else yield put(sendCuttingSlipEmailError("error"));
+  } catch (error) {
+    yield put(sendCuttingSlipEmailError(error));
+  }
+}
+
 export function* watchFetchRequests() {
   yield takeLatest(FETCH_INWARD_LIST_REQUEST, fetchInwardList);
   yield takeLatest(
@@ -1498,6 +1513,7 @@ export function* watchFetchRequests() {
   yield takeLatest(INWARDS_AGAINST_PO_REQUEST, getInwardsAgainstPo);
   yield takeLatest(SYNC_DOC_REQUEST, requestDocSync);
   yield takeLatest(FETCH_INWARD_SALES_NUMBERS_REQUESTED, getCoilSalesNumbers);
+  yield takeLatest(SEND_CUTTING_SLIP_EMAIL, sendCuttingSlipEmail);
 }
 
 export default function* inwardSagas() {

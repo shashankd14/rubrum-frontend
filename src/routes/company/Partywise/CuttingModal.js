@@ -26,6 +26,7 @@ import {
   pdfGenerateInward,
   QrCodeGeneratePlan,
   updateClassificationSlitAndCutBeforeFinish,
+  sendCuttingSlipEmail
 } from "../../../appRedux/actions/Inward";
 import { labelPrintEditFinish } from "../../../appRedux/actions/LabelPrint";
 import {
@@ -41,6 +42,7 @@ import {
   getSlitColumns,
   getYieldLossColumns,
 } from "./CuttingTableColumns";
+import useFetchBrandLengths from './hooks/useFetchBrandLengths';
 
 const Option = Select.Option;
 
@@ -77,6 +79,7 @@ const CreateCuttingDetailsForm = (props) => {
   const [no, setNo] = useState();
   const [validate, setValidate] = useState(true);
   const [editingRecord, setEditingRecord] = useState(false);
+  const { fetchBrandLengths, lengthsData, loading: brandLengthsLoading, error } = useFetchBrandLengths();
 
   const lengthValue =
     props.coilDetails.availableLength >= 0
@@ -116,6 +119,7 @@ const CreateCuttingDetailsForm = (props) => {
   const [selectedPast, setSelectedPast] = useState([]);
   const [packetNo, setPacketNo] = useState(0);
   const [cutPayload, setCutPayload] = useState([]);
+  const [pdfModal, setPdfModal] = useState(false);
   const [selectedKey, setSelectedKey] = useState([]);
   const [saveInstruction, setSaveInstruction] = useState([]);
   const [saveCutting, setSaveCutting] = useState([]);
@@ -128,6 +132,7 @@ const CreateCuttingDetailsForm = (props) => {
   const [editedRecordState, setEditedRecordState] = useState([]);
   const [salesOrders, setSalesOrders] = useState(props?.salesOrders || []);
   const [selectedSo, setSelectedSo] = useState(null);
+  const [selectedBrand, setSelectedBrand] = useState(null);
   const dispatch = useDispatch();
   const [tableData, setTableData] = useState(
     props.wip
@@ -161,7 +166,7 @@ const CreateCuttingDetailsForm = (props) => {
         .filter((record) => {
           const classificationName = getPackatClassificationName(
             record.packetClassification?.classificationId ||
-              record.packetClassification?.tagId,
+            record.packetClassification?.tagId,
           );
           return (
             classificationName === "EDGE TRIM" ||
@@ -363,6 +368,12 @@ const CreateCuttingDetailsForm = (props) => {
     setSalesOrders(props?.salesOrders || []);
   }, [props.salesOrders]);
 
+  useEffect(() => {
+    if (props.inward.cuttingSlipEmailSuccess) {
+      message.success("Cutting slip email sent successfully", 2);
+    }
+  }, [props.inward.cuttingSlipEmailSuccess]);
+
   React.useEffect(() => {
     const newTotalWeightAddition = weightAdditions.reduce(
       (total, addition) => total + addition,
@@ -370,6 +381,16 @@ const CreateCuttingDetailsForm = (props) => {
     );
     setTotalWeightAddition(newTotalWeightAddition);
   }, [weightAdditions]);
+
+  React.useEffect(() => {
+    fetchBrandLengths(props.coilDetails?.inwardEntryId);
+  }, [])
+
+  const onBrandSelect = (value) => {
+    setSelectedSo(null);
+    setSelectedBrand(value);
+    fetchBrandLengths(props.coilDetails?.inwardEntryId, value);
+  };
 
   const resetSaveInstruction = (record) => {
     setSaveInstruction((prev) =>
@@ -540,20 +561,20 @@ const CreateCuttingDetailsForm = (props) => {
             const updatedCutting = saveCutting.map((item, index) =>
               index + 1 === editingRecord
                 ? {
-                    ...item,
-                    plannedLength: values.length,
-                    plannedNoOfPieces: values.no,
-                    plannedWeight: values.weight,
-                    packetClassificationId: tagsName,
-                    updatedBy: userId,
-                    status: item?.instructionId
-                      ? item?.status?.statusId
-                      : item?.status, // Keep status if already saved
-                    process: item?.instructionId ? undefined : item?.process,
-                    processId: item?.instructionId
-                      ? item?.process?.processId
-                      : item?.process, // Keep status if already saved
-                  }
+                  ...item,
+                  plannedLength: values.length,
+                  plannedNoOfPieces: values.no,
+                  plannedWeight: values.weight,
+                  packetClassificationId: tagsName,
+                  updatedBy: userId,
+                  status: item?.instructionId
+                    ? item?.status?.statusId
+                    : item?.status, // Keep status if already saved
+                  process: item?.instructionId ? undefined : item?.process,
+                  processId: item?.instructionId
+                    ? item?.process?.processId
+                    : item?.process, // Keep status if already saved
+                }
                 : item,
             );
 
@@ -564,18 +585,18 @@ const CreateCuttingDetailsForm = (props) => {
               prev.map((item, index) =>
                 index + 1 === editingRecord
                   ? {
-                      ...item,
-                      plannedLength: values.length,
-                      plannedNoOfPieces: values.no,
-                      plannedWeight: values.weight,
-                      packetClassificationId: tagsName,
-                      updatedBy: "1",
-                      status: item.instructionId ? item.statusId : item?.status, // Keep status if already saved
-                      process: item?.instructionId ? undefined : item?.process, // Only set process for unsaved items
-                      processId: item?.instructionId
-                        ? item?.process?.processId
-                        : item?.process,
-                    }
+                    ...item,
+                    plannedLength: values.length,
+                    plannedNoOfPieces: values.no,
+                    plannedWeight: values.weight,
+                    packetClassificationId: tagsName,
+                    updatedBy: "1",
+                    status: item.instructionId ? item.statusId : item?.status, // Keep status if already saved
+                    process: item?.instructionId ? undefined : item?.process, // Only set process for unsaved items
+                    processId: item?.instructionId
+                      ? item?.process?.processId
+                      : item?.process,
+                  }
                   : item,
               ),
             );
@@ -614,7 +635,14 @@ const CreateCuttingDetailsForm = (props) => {
               isScrapWeightUsed: false,
               soRefNo: props.inward.process.soRefNo || "",
               soAllocationId: props.inward.process.soAllocationId || "",
-              mmid: props.inward.process.mmid || "",
+              mmId:
+                (selectedSo
+                  ? props.inward.process.mmId
+                  : lengthsData.find(
+                    (item) =>
+                      String(item.length) ===
+                      String(props.inward.process.length),
+                  )?.mmId) || "",
             };
             slitcuts = [newCut];
 
@@ -630,30 +658,30 @@ const CreateCuttingDetailsForm = (props) => {
               setSalesOrders(filteredSalesOrders);
             }
 
-              // ✅ FIX: APPEND to saveInstruction instead of replacing
-              setSaveInstruction((prev) => {
-                if (prev.length === 0) {
-                  // First cut - create new instruction
-                  return [
-                    {
-                      partDetailsRequest: instructionPlanDto,
-                      instructionRequestDTOs: [newCut],
-                      deleteUniqId: unsavedDeleteId,
-                    },
-                  ];
-                }
-
-                // Subsequent cuts - append to existing instruction
+            // ✅ FIX: APPEND to saveInstruction instead of replacing
+            setSaveInstruction((prev) => {
+              if (prev.length === 0) {
+                // First cut - create new instruction
                 return [
                   {
-                    ...prev[0],
-                    instructionRequestDTOs: [
-                      ...prev[0].instructionRequestDTOs,
-                      newCut,
-                    ],
+                    partDetailsRequest: instructionPlanDto,
+                    instructionRequestDTOs: [newCut],
+                    deleteUniqId: unsavedDeleteId,
                   },
                 ];
-              });
+              }
+
+              // Subsequent cuts - append to existing instruction
+              return [
+                {
+                  ...prev[0],
+                  instructionRequestDTOs: [
+                    ...prev[0].instructionRequestDTOs,
+                    newCut,
+                  ],
+                },
+              ];
+            });
           }
 
           // shared updates
@@ -689,12 +717,12 @@ const CreateCuttingDetailsForm = (props) => {
             Number(tweight) >= 0 && balancedValue
               ? WeightValue - Number(weight)
               : Math.round(
-                  0.0000081 *
-                    parseFloat(width) *
-                    parseFloat(props.inward.plan.fThickness) *
-                    parseFloat(props.inward.process.length) *
-                    parseFloat(props.inward.process.no),
-                ),
+                0.0000081 *
+                parseFloat(width) *
+                parseFloat(props.inward.plan.fThickness) *
+                parseFloat(props.inward.process.length) *
+                parseFloat(props.inward.process.no),
+              ),
         });
       else
         props.setProcessDetails({
@@ -703,12 +731,12 @@ const CreateCuttingDetailsForm = (props) => {
             Number(tweight) >= 0 && balancedValue
               ? WeightValue - Number(weight)
               : Math.round(
-                  0.0000081 *
-                    parseFloat(props.inward.plan.fWidth) *
-                    parseFloat(props.inward.plan.fThickness) *
-                    parseFloat(props.inward.process.length) *
-                    parseFloat(props.inward.process.no),
-                ),
+                0.0000081 *
+                parseFloat(props.inward.plan.fWidth) *
+                parseFloat(props.inward.plan.fThickness) *
+                parseFloat(props.inward.process.length) *
+                parseFloat(props.inward.process.no),
+              ),
         });
     }
   }, [props.inward.process.length, props.inward.process.no]);
@@ -859,8 +887,8 @@ const CreateCuttingDetailsForm = (props) => {
       actualTotalWeight =
         actualTotalWeight.length > 0
           ? actualTotalWeight.reduce(
-              (total, num) => Number(total) + Number(num),
-            )
+            (total, num) => Number(total) + Number(num),
+          )
           : 0;
       setTotalActualWeight(actualTotalWeight);
     }
@@ -872,6 +900,7 @@ const CreateCuttingDetailsForm = (props) => {
         .success("Cutting instruction saved & PDF generated successfully", 2)
         .then(() => {
           setCutPayload([]);
+          setPdfModal(true);
           props.setShowCuttingModal(false);
           props.resetInstruction();
         });
@@ -976,7 +1005,7 @@ const CreateCuttingDetailsForm = (props) => {
     setNo(
       Math.floor(
         numerator /
-          (0.0000081 * width * props.coil.fThickness * Number(length)),
+        (0.0000081 * width * props.coil.fThickness * Number(length)),
       ).toFixed(0),
     );
   };
@@ -1180,7 +1209,7 @@ const CreateCuttingDetailsForm = (props) => {
             (item.packetClassification?.classificationName ===
               "WIP(EDGE TRIM)" ||
               item.packetClassification?.classificationName ===
-                "WIP(CUT ENDS)" ||
+              "WIP(CUT ENDS)" ||
               item.packetClassification?.classificationName === "EDGE TRIM" ||
               item.packetClassification?.classificationName === "CUT ENDS") &&
             item.packetClassification?.classificationName !== null,
@@ -1468,6 +1497,10 @@ const CreateCuttingDetailsForm = (props) => {
   };
 
   const setSoValues = (allocationId) => {
+    if (allocationId === undefined || allocationId === 0) {
+      setSelectedSo(allocationId);
+      return;
+    }
     const record = salesOrders.find((so) => so.soAllocationId === allocationId);
     if (!record) return;
 
@@ -1498,7 +1531,38 @@ const CreateCuttingDetailsForm = (props) => {
       no: calculatedNo,
       soRefNo: record.refno,
       soAllocationId: record.soAllocationId,
-      mmid: record.mmId,
+      mmId: record.mmId,
+    });
+  };
+
+  const clearSoValues = () => {
+    setSelectedSo(0);
+    setNo(0);
+    props.setProcessDetails({
+      ...props.inward.process,
+      length: 0,
+      weight: 0,
+      no: 0,
+      soRefNo: "",
+      soAllocationId: 0,
+      mmId: 0,
+    });
+  };
+
+  const clearBrandValues = () => {
+    setSelectedBrand(0);
+    setNo(0);
+    fetchBrandLengths(props.coilDetails?.inwardEntryId);
+    props.setProcessDetails({
+      ...props.inward.process,
+      brandId: 0,
+      brandName: "",
+      length: 0,
+      weight: 0,
+      no: 0,
+      soRefNo: "",
+      soAllocationId: 0,
+      mmId: 0,
     });
   };
 
@@ -2130,7 +2194,7 @@ const mapStateToProps = (state) => ({
 });
 
 const CuttingDetailsForm = Form.create({
-  onFieldsChange(props, changedFields) {},
+  onFieldsChange(props, changedFields) { },
   mapPropsToFields(props) {
     return {
       processDate: Form.createFormField({
@@ -2142,6 +2206,10 @@ const CuttingDetailsForm = Form.create({
       length: Form.createFormField({
         ...props.inward.process.length,
         value: props.inward.process.length ? props.inward.process.length : "",
+      }),
+      mmId: Form.createFormField({
+        ...props.inward.process.mmId,
+        value: props.inward.process.mmId ? props.inward.process.mmId : "",
       }),
       no: Form.createFormField({
         ...props.inward.process.no,
@@ -2178,4 +2246,5 @@ export default connect(mapStateToProps, {
   labelPrintEditFinish,
   fetchYLRList,
   updateClassificationSlitAndCutBeforeFinish,
+  sendCuttingSlipEmail,
 })(CuttingDetailsForm);
