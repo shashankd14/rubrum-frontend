@@ -42,7 +42,6 @@ import {
   getSlitColumns,
   getYieldLossColumns,
 } from "./CuttingTableColumns";
-import useFetchBrandLengths from './hooks/useFetchBrandLengths';
 
 const Option = Select.Option;
 
@@ -79,7 +78,6 @@ const CreateCuttingDetailsForm = (props) => {
   const [no, setNo] = useState();
   const [validate, setValidate] = useState(true);
   const [editingRecord, setEditingRecord] = useState(false);
-  const { fetchBrandLengths, lengthsData, loading: brandLengthsLoading, error } = useFetchBrandLengths();
 
   const lengthValue =
     props.coilDetails.availableLength >= 0
@@ -382,15 +380,15 @@ const CreateCuttingDetailsForm = (props) => {
     setTotalWeightAddition(newTotalWeightAddition);
   }, [weightAdditions]);
 
-  React.useEffect(() => {
-    fetchBrandLengths(props.coilDetails?.inwardEntryId);
-  }, [])
+  // React.useEffect(() => {
+  //   fetchBrandLengths(props.coilDetails?.inwardEntryId);
+  // }, [])
 
-  const onBrandSelect = (value) => {
-    setSelectedSo(null);
-    setSelectedBrand(value);
-    fetchBrandLengths(props.coilDetails?.inwardEntryId, value);
-  };
+  // const onBrandSelect = (value) => {
+  //   setSelectedSo(null);
+  //   setSelectedBrand(value);
+  //   fetchBrandLengths(props.coilDetails?.inwardEntryId, value);
+  // };
 
   const resetSaveInstruction = (record) => {
     setSaveInstruction((prev) =>
@@ -635,14 +633,7 @@ const CreateCuttingDetailsForm = (props) => {
               isScrapWeightUsed: false,
               soRefNo: props.inward.process.soRefNo || "",
               soAllocationId: props.inward.process.soAllocationId || "",
-              mmId:
-                (selectedSo
-                  ? props.inward.process.mmId
-                  : lengthsData.find(
-                    (item) =>
-                      String(item.length) ===
-                      String(props.inward.process.length),
-                  )?.mmId) || "",
+              mmid: props.inward.process.mmid || "",
             };
             slitcuts = [newCut];
 
@@ -1535,36 +1526,36 @@ const CreateCuttingDetailsForm = (props) => {
     });
   };
 
-  const clearSoValues = () => {
-    setSelectedSo(0);
-    setNo(0);
-    props.setProcessDetails({
-      ...props.inward.process,
-      length: 0,
-      weight: 0,
-      no: 0,
-      soRefNo: "",
-      soAllocationId: 0,
-      mmId: 0,
-    });
-  };
+  // const clearSoValues = () => {
+  //   setSelectedSo(0);
+  //   setNo(0);
+  //   props.setProcessDetails({
+  //     ...props.inward.process,
+  //     length: 0,
+  //     weight: 0,
+  //     no: 0,
+  //     soRefNo: "",
+  //     soAllocationId: 0,
+  //     mmId: 0,
+  //   });
+  // };
 
-  const clearBrandValues = () => {
-    setSelectedBrand(0);
-    setNo(0);
-    fetchBrandLengths(props.coilDetails?.inwardEntryId);
-    props.setProcessDetails({
-      ...props.inward.process,
-      brandId: 0,
-      brandName: "",
-      length: 0,
-      weight: 0,
-      no: 0,
-      soRefNo: "",
-      soAllocationId: 0,
-      mmId: 0,
-    });
-  };
+  // const clearBrandValues = () => {
+  //   setSelectedBrand(0);
+  //   setNo(0);
+  //   fetchBrandLengths(props.coilDetails?.inwardEntryId);
+  //   props.setProcessDetails({
+  //     ...props.inward.process,
+  //     brandId: 0,
+  //     brandName: "",
+  //     length: 0,
+  //     weight: 0,
+  //     no: 0,
+  //     soRefNo: "",
+  //     soAllocationId: 0,
+  //     mmId: 0,
+  //   });
+  // };
 
   return (
     <Modal
