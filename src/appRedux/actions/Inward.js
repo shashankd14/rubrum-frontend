@@ -678,6 +678,21 @@ export const errorInwardMaterialDetails = (error) => ({
   error
 });
 
+export const sendCuttingSlipEmail = (param) => ({
+  type: actionTypes.SEND_CUTTING_SLIP_EMAIL,
+  param,
+});
+
+export const sendCuttingSlipEmailSuccess = (payload) => ({
+  type: actionTypes.SEND_CUTTING_SLIP_EMAIL_SUCCESS,
+  payload
+});
+
+export const sendCuttingSlipEmailError = (error) => ({
+  type: actionTypes.SEND_CUTTING_SLIP_EMAIL_ERROR,
+  error
+});
+
 
 export const syncToZoho = (payload) => ({
   type: actionTypes.REQUEST_SYNC_TO_ZOHO,
