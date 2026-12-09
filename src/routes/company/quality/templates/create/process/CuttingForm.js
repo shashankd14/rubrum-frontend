@@ -6,7 +6,7 @@ import { connect } from "react-redux";
 import { getQualityTemplateById } from "../../../../../../appRedux/actions";
 
 const CuttingForm = (props) => {
-  const [dataSource, setDataSource] = useState([
+  const dataSource = [
     {
       thickness: "",
       width: "",
@@ -18,7 +18,7 @@ const CuttingForm = (props) => {
       diagonalDifference: "",
       remarks: "",
     },
-  ]);
+  ];
   const [toleranceDataSource, setToleranceDataSource] = useState([
     {
       toleranceThicknessFrom: "",
@@ -65,7 +65,7 @@ const CuttingForm = (props) => {
     }
   }, [props.templateDetails.operation]);
 
-  const [cutFormData, setCutFormData] = useState({
+  const cutFormData = {
     processType: "cutting",
     customerName: "",
     operation: "",
@@ -82,7 +82,7 @@ const CuttingForm = (props) => {
     finalJudgement: "",
     qualityEngineer: "",
     qualityHead: "",
-  });
+  };
 
   const gridCardStyle = {
     width: "50%",
