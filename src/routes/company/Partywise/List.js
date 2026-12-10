@@ -160,6 +160,16 @@ const List = (props) => {
       key: "noofpieces",
       filters: [],
       sorter: false,
+      render: (text, record) => {
+        if (record.inwardStatus && record.inwardStatus === "DISPATCHED") {
+          return 0;
+        }
+        return (
+          record.noofpieces ||
+          record.actualNoOfPieces ||
+          record.plannedNoOfPieces
+        );
+      },
     },
     {
       title: "Created Date",
