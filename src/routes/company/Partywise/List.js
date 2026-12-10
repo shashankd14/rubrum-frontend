@@ -15,6 +15,7 @@ import {
 } from "../../../appRedux/actions";
 import { sidebarMenuItems } from "../../../constants";
 import useDebounce from "../../../components/useDebounce";
+import moment from "moment/moment";
 
 const Option = Select.Option;
 
@@ -31,7 +32,7 @@ const partyWiseMenuConstants = {
 const List = (props) => {
   const [sortedInfo, setSortedInfo] = useState({
     order: "ascend",
-    columnKey: "fThickness",
+    columnKey: "createdOn",
   });
   const [filteredInfo, setFilteredInfo] = useState(null);
   const [searchValue, setSearchValue] = useState("");
@@ -151,6 +152,23 @@ const List = (props) => {
         return (
           record.inStockWeight || record.actualWeight || record.plannedWeight
         );
+      },
+    },
+    {
+      title: "No of pcs",
+      dataIndex: "noofpieces",
+      key: "noofpieces",
+      filters: [],
+      sorter: false,
+    },
+    {
+      title: "Created Date",
+      dataIndex: "createdOn",
+      key: "createdOn",
+      filters: [],
+      sorter: true,
+      render: (value) => {
+        return moment(value).format("Do MMM YYYY");
       },
     },
     {
