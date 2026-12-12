@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Table } from "antd";
-import {  useSelector } from "react-redux";
 
 const ReconcileTable = (props) => {
   const { reconcileData } = props;
-  
- 
+
   const columns = [
     {
       title: "In-Weight",
@@ -31,25 +29,28 @@ const ReconcileTable = (props) => {
       title: "WIP",
       dataIndex: "wipqty",
       key: "wipqty",
+      render: (val) => Number(val).toFixed(2),
     },
     {
       title: "Total Processed Weight",
-      render: (text, record, index) =>
-      (Number(record.fgqty) +
-        Number(record.wipqty)),
+      render: (text, record) =>
+        (Number(record.fgqty) + Number(record.wipqty)).toFixed(2),
     },
     {
       title: "Unprocessed",
       dataIndex: "unprocessedweight",
       key: "unprocessedweight",
+      render: (val) => Number(val).toFixed(2),
     },
     {
       title: "Balance",
-      render: (text, record, index) =>
-        Number(record?.instockweight) -
-        (Number(record.fgqty) +
-          Number(record.wipqty) +
-          Number(record.unprocessedweight)),
+      render: (text, record) =>
+        (
+          Number(record?.instockweight) -
+          (Number(record.fgqty) +
+            Number(record.wipqty) +
+            Number(record.unprocessedweight))
+        ).toFixed(2),
     },
   ];
   return (

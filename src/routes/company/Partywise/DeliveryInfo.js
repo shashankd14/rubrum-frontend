@@ -114,13 +114,13 @@ const DeliveryInfo = (props) => {
     setPriceModal(true);
     const iList = props?.inward.inwardListForDelivery.filter(
       (item) =>
-        (item?.inwardEntryId && item?.status?.statusName === "RECEIVED") ||
+        (item?.inwardEntryId && item?.inwardStatus === "RECEIVED") ||
         (item?.instruction?.length &&
           !item.childInstructions &&
           !item.instructionId &&
-          item?.status?.statusName === "READY TO DELIVER") ||
+          item?.inwardStatus === "READY TO DELIVER") ||
         (item.inwardType === "Sheet" &&
-          item?.status?.statusName === "READY TO DELIVER"),
+          item?.inwardStatus === "READY TO DELIVER"),
     );
 
     if (iList?.length) {
@@ -246,13 +246,13 @@ const DeliveryInfo = (props) => {
 
     const iList = props?.inward.inwardListForDelivery.filter(
       (item) =>
-        (item?.inwardEntryId && item?.status?.statusName === "RECEIVED") ||
+        (item?.inwardEntryId && item?.inwardStatus === "RECEIVED") ||
         (item?.instruction?.length &&
           !item.childInstructions &&
           !item.instructionId &&
-          item?.status?.statusName === "READY TO DELIVER") ||
+          item?.inwardStatus === "READY TO DELIVER") ||
         (item.inwardType === "Sheet" &&
-          item?.status?.statusName === "READY TO DELIVER"),
+          item?.inwardStatus === "READY TO DELIVER"),
     );
 
     if (iList?.length) {
@@ -308,8 +308,8 @@ const DeliveryInfo = (props) => {
           props.inward.inwardListForDelivery.map(
             (elem) =>
               (elem?.instructionId ||
-                elem?.status?.statusName === "RECEIVED" ||
-                elem?.status?.statusName === "READY TO DELIVER") && (
+                elem?.inwardStatus === "RECEIVED" ||
+                elem?.inwardStatus === "READY TO DELIVER") && (
                 <div
                   key={elem?.instructionId || elem?.inwardEntryId}
                   style={{
