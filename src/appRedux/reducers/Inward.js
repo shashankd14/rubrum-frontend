@@ -377,7 +377,7 @@ export default (state = INIT_STATE, action) => {
       case SET_PROCESS_DETAILS: {
         return {
           ...state,
-          process: action.processDetails,
+          process: {...state.process, ...action.processDetails},
         };
       }
       case RESET_INWARD_FORM: {

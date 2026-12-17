@@ -51,7 +51,7 @@ export const getMainColumns = ({
     render: (text, record, index) => (
       <Input
         style={{ width: "60px" }}
-        disabled={props.unfinish}
+        disabled={props.unfinish || props.wip}
         value={record.actualLength}
         onChange={onInputChange("actualLength", index, record)}
       />
