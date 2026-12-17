@@ -153,7 +153,7 @@ const CreatePartyDetailsForm = (props) => {
                     onSelect={(poId, option) => {
                       props.fetchMaterialsByPoID(poId?.key);
                     }}
-                    filterOption={(input, option) =>
+filterOption={(input, option) =>
                       option.props.children
                         ?.toLowerCase()
                         ?.indexOf(input?.toLowerCase()) >= 0
