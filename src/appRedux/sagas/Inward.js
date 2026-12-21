@@ -411,7 +411,7 @@ function* submitInward(action) {
     );
     action.inward.length && data.append("length", action.inward.length);
     data.append(
-      "presentWeight",
+      "fQuantity",
       action.inward.netWeight !== undefined
         ? action.inward.netWeight
         : action.inward.grossWeight,
@@ -565,17 +565,10 @@ function* updateInward(action) {
         action.inward.length !== undefined
           ? action.inward.length
           : action.inward.fLength,
-      statusId:
-        action.inward.status.statusId !== undefined
-          ? action.inward.status.statusId
-          : "1",
       heatnumber: "",
       plantname: "",
       process: "",
-      presentWeight:
-        action.inward.weight !== undefined
-          ? action.inward.weight
-          : action.inward.fQuantity,
+
       cast: "",
       materialGradeId:
         action.inward.grade !== undefined
