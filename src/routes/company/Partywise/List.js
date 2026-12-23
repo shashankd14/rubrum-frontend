@@ -2,20 +2,17 @@ import React, { useEffect, useState, useRef } from "react";
 import { connect } from "react-redux";
 import { Button, Card, Divider, Select, Table, Modal, message } from "antd";
 import SearchBox from "../../../components/SearchBox";
-
+import moment from "moment";
 import IntlMessages from "../../../util/IntlMessages";
 import {
   fetchInwardList,
   getCoilsByPartyId,
   getS3PDFUrl,
-} from "../../../appRedux/actions";
-import {
   setInwardSelectedForDelivery,
   getLocationList,
 } from "../../../appRedux/actions";
 import { sidebarMenuItems } from "../../../constants";
 import useDebounce from "../../../components/useDebounce";
-import moment from "moment/moment";
 
 const Option = Select.Option;
 
@@ -31,7 +28,7 @@ const partyWiseMenuConstants = {
 };
 const List = (props) => {
   const [sortedInfo, setSortedInfo] = useState({
-    order: "ascend",
+    order: "asc",
     columnKey: "createdOn",
   });
   const [filteredInfo, setFilteredInfo] = useState(null);
@@ -177,6 +174,7 @@ const List = (props) => {
       key: "createdOn",
       filters: [],
       sorter: true,
+      sortOrder: sortedInfo.columnKey === "createdOn" && sortedInfo.order,
       render: (value) => {
         return moment(value).format("Do MMM YYYY");
       },
